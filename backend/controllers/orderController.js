@@ -10,7 +10,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 //placing user order from frontend (one order per restaurant)
 const placeOrder = async (req, res) => {
 
-    const frontend_url = "http://localhost:5174"
+    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
 
     try {
         const cartItems = req.body.items || [];
@@ -83,8 +83,8 @@ const placeOrder = async (req, res) => {
         const session = await stripe.checkout.sessions.create({
             line_items: line_items,
             mode: 'payment',
-            success_url: `${frontend_url}/verify?success=true&orderId=${firstOrderId}`,
-            cancel_url: `${frontend_url}/verify?success=false&orderId=${firstOrderId}`
+            success_url: `${frontendUrl}/verify?success=true&orderId=${firstOrderId}`,
+            cancel_url: `${frontendUrl}/verify?success=false&orderId=${firstOrderId}`
         })
         res.json({ success: true, session_url: session.url })
     } catch (error) {
@@ -122,7 +122,7 @@ const verifyOrder = async (req, res) => {
 const userOrders = async (req, res) => {
     try {
         const userId = req.user && req.user.userId;
-        const orders = await orderModel.find({ userId: userId });
+        const orders = await orderModel.find({ userId, payment: true });
         res.json({ success: true, data: orders })
     } catch (error) {
         console.log(error);

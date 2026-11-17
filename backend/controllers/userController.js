@@ -76,15 +76,6 @@ const createAccount = async (req, res, role) => {
 const registerUser = (req, res) => createAccount(req, res, "user");
 
 const registerAdmin = (req, res) => {
-    if (!process.env.ADMIN_SIGNUP_CODE) {
-        return res.status(500).json({
-            success: false,
-            message: "Admin registration is not configured. Set ADMIN_SIGNUP_CODE in backend/.env.",
-        });
-    }
-    if (req.body.adminCode !== process.env.ADMIN_SIGNUP_CODE) {
-        return res.json({ success: false, message: "Invalid admin code" });
-    }
     return createAccount(req, res, "admin");
 }
 

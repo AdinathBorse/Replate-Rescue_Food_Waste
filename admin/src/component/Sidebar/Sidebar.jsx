@@ -1,6 +1,6 @@
 import React from 'react'
 import './Sidebar.css'
-import { assets } from '../../../../food-app/src/assets/assets'
+import { assets } from '../../../../frontend/src/assets/assets'
 import { NavLink } from 'react-router-dom'
 
 const Sidebar = () => {

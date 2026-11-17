@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import './Navbar.css'
-import { assets } from '../../../../food-app/src/assets/assets'
+import { assets } from '../../../../frontend/src/assets/assets'
 import replateLogo from '../../assets/Replate_logo.png'
 
 const Navbar = ({ setToken, url, token }) => {

@@ -5,7 +5,7 @@ import './Login.css'
 
 const Login = ({ url, setToken }) => {
   const [mode, setMode] = useState('Login');
-  const [data, setData] = useState({ name: '', email: '', password: '', adminCode: '' });
+  const [data, setData] = useState({ name: '', email: '', password: '' });
 
   const onChangeHandler = (event) => {
     const name = event.target.name;
@@ -40,7 +40,7 @@ const Login = ({ url, setToken }) => {
         {mode === 'Register' && <input name='name' onChange={onChangeHandler} value={data.name} type='text' placeholder='Restaurant / admin name' required />}
         <input name='email' onChange={onChangeHandler} value={data.email} type='email' placeholder='Email' required />
         <input name='password' onChange={onChangeHandler} value={data.password} type='password' placeholder='Password (min 8 characters)' required />
-        {mode === 'Register' && <input name='adminCode' onChange={onChangeHandler} value={data.adminCode} type='password' placeholder='Admin signup code' required />}
+        
         <button type='submit'>{mode === 'Login' ? 'Login' : 'Create Admin Account'}</button>
         {mode === 'Login'
           ? <p>New admin? <span onClick={() => setMode('Register')}>Register here</span></p>

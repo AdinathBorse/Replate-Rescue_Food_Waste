@@ -1,6 +1,6 @@
 import React from 'react'
 import './Add.css'
-import { assets } from '../../../../food-app/src/assets/assets'
+import { assets } from '../../../../frontend/src/assets/assets'
 import { useState } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify';

@@ -3,7 +3,7 @@ import './Order.css'
 import { toast } from 'react-toastify';
 import { useEffect } from 'react';
 import axios from "axios"
-import { assets } from '../../../../food-app/src/assets/assets';
+import { assets } from '../../../../frontend/src/assets/assets';
 
 const Order = ({ url, token }) => {
 
