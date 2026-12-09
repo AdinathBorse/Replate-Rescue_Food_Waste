@@ -34,3 +34,7 @@
 .place-order .cart-total button{
     margin-top: 30px;
 }
+.place-order-error{
+    color: #b42318;
+    margin-top: 16px;
+}

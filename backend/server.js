@@ -8,6 +8,9 @@ import 'dotenv/config'
 import cartRouter from './routes/cartRoutes.js';
 import orderRouter from './routes/orderRoutes.js';
 import reportRouter from './routes/reportRoutes.js';
+import platformAdminRouter from './routes/platformAdminRoutes.js';
+import ngoAdminRouter from './routes/ngoAdminRoutes.js';
+import donationRouter from './routes/donationRoutes.js';
 
 //app config
 const app = express();
@@ -28,6 +31,9 @@ app.use("/api/user",userRouter)
 app.use("/api/cart",cartRouter)
 app.use("/api/order",orderRouter)
 app.use("/api/report", reportRouter)
+app.use("/api/donations", donationRouter)
+app.use("/api/admin/ngos", ngoAdminRouter)
+app.use("/api/admin", platformAdminRouter)
 
 
 

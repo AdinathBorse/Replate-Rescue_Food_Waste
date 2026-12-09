@@ -17,6 +17,8 @@ const PlaceOrder = () => {
     country: "",
     phone: ""
   })
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
   const onChangeHandler = (event) => {
     const name = event.target.name;
     const value = event.target.value;
@@ -25,26 +27,26 @@ const PlaceOrder = () => {
 
   const placeOrder = async (event) => {
     event.preventDefault();
-    let orderItem = [];
-    food_list.map((item) => {
-      if (cartItem[item._id] > 0) {
-        let itemInfo = item;
-        itemInfo["quantity"] = cartItem[item._id]
-        orderItem.push(itemInfo);
+    if (submitting) return;
+    setSubmitting(true);
+    setErrorMessage("");
+    try {
+      const orderItem = food_list
+        .filter((item) => cartItem[item._id] > 0)
+        .map((item) => ({ ...item, quantity: cartItem[item._id] }));
+      const orderData = {
+        address: data,
+        items: orderItem,
+        amount: getCartTotal() + 2,
+      };
+      const response = await axios.post(url + "/api/order/place", orderData, { headers: { token } });
+      if (!response.data.success || !response.data.session_url) {
+        throw new Error(response.data.message || "Could not start checkout.");
       }
-    })
-    let orderData = {
-      address: data,
-      items: orderItem,
-      amount: getCartTotal() + 2,
-    }
-    let response = await axios.post(url + "/api/order/place", orderData, { headers: { token } })
-    if (response.data.success) {
-      const { session_url } = response.data
-      window.location.replace(session_url);
-    }
-    else {
-      alert("Error");
+      window.location.replace(response.data.session_url);
+    } catch (requestError) {
+      setErrorMessage(requestError.response?.data?.message || requestError.message || "Could not start checkout.");
+      setSubmitting(false);
     }
   }
   const navigate = useNavigate();
@@ -98,7 +100,8 @@ const PlaceOrder = () => {
             </div>
 
           </div>
-          <button type='submit' >PROCEED TO PAYMENT</button>
+          {errorMessage && <p className="place-order-error" role="alert">{errorMessage}</p>}
+          <button type='submit' disabled={submitting}>{submitting ? "STARTING CHECKOUT..." : "PROCEED TO PAYMENT"}</button>
         </div>
       </div>
 

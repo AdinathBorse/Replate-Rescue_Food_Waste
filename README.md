@@ -1,4 +1,4 @@
-# 🍕 FoodDell - Food Delivery App
+# 🍕 Replate - Food Delivery App
 
 A full-stack food delivery application built with **React**, **Node.js**, **Express**, and **MongoDB**. This project includes a customer-facing app, admin dashboard, and backend server with payment integration using Stripe.
 
@@ -81,7 +81,7 @@ Replate tries to solve all three together: vendors earn something from food they
 ## 📂 Project Structure
 
 ```
-foodDell-app/
+replate/
 ├── admin/                    # Admin dashboard
 │   ├── src/
 │   │   ├── pages/           # Admin pages (Add, List, Orders)
@@ -133,8 +133,8 @@ Before you begin, ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/AdinathBorse/Food-Delivery-App.git
-cd foodDell-app
+git clone https://github.com/AdinathBorse/Food-Delivery-App.git replate
+cd replate
 ```
 
 ### 2. Install Dependencies
@@ -176,12 +176,37 @@ FRONTEND_URL=http://localhost:5173
 ADMIN_URL=http://localhost:5174
 ```
 
-Use the value of `ADMIN_SIGNUP_CODE` in the admin registration form. After registering,
-assign existing foods to that admin from the repository root with:
+Restaurant owners can register from the restaurant dashboard. Registration always creates
+the `restaurant` role; the legacy `/api/user/admin/register` endpoint is retained as a
+restaurant-registration alias. Platform administrators cannot register through a public
+endpoint. Create one through the controlled backend CLI:
 
 ```bash
-node backend/assignLegacyFoods.js admin@example.com
+cd backend
+node scripts/createPlatformAdmin.js --help
 ```
+
+Before changing existing restaurant roles, inspect the migration report and confirm account
+IDs individually. The migration defaults to dry-run and never applies changes unless
+`--apply` and an explicit `--confirmed-ids` list are supplied:
+
+```bash
+node scripts/migrateRestaurantRoles.js --dry-run
+```
+
+New restaurant registrations begin with `restaurantApprovalStatus: pending`. They can
+continue using regular restaurant features; approval is not currently required for food
+listing, ordering, or reports. Approval is reserved for future donation-specific actions.
+Review existing restaurant ownership evidence without writing to the database:
+
+```bash
+node scripts/reviewRestaurantApprovals.js --dry-run
+```
+
+The report compares account IDs to `foods.adminId` and `orders.adminId`. Evidence is not
+automatic approval. Legacy `admin` accounts must first be positively identified and
+explicitly classified as restaurants before they can be managed by the restaurant review
+API.
 
 ### Frontend Configuration (if needed)
 
@@ -217,9 +242,10 @@ Vite gives the first app it starts the port 5173 and the next one 5174. Start th
 
 **Important:** Stripe sends the customer back to the address set as `frontend_url` in `backend/controllers/orderController.js`. Make sure it matches the address where your customer app runs.
 
-### 5. Create the first admin
+### 5. Create the first restaurant account
 
-Open the admin panel, choose **Register here**, enter the restaurant name, email, password and the `ADMIN_SIGNUP_CODE` from your `.env`. Then add a few food items.
+Open the restaurant dashboard, choose **Register here**, and enter the restaurant name,
+email, and password. Then add a few food items.
 
 ### 6. Try the payment
 
@@ -231,25 +257,64 @@ Use the Stripe test card `4242 4242 4242 4242` with any future expiry date and a
 
 ### User Routes (`/api/user`)
 - `POST /register` - Register new user
+- `POST /restaurant/register` - Register a restaurant owner
+- `POST /admin/register` - Legacy alias; also registers a restaurant owner, never a platform admin
+- `POST /ngo/register` - Register an NGO account for Platform Admin verification
+- `GET /ngo/status` - Get the authenticated NGO's verification status
 - `POST /login` - Login user
-- `GET /profile` - Get user profile (protected)
 
 ### Food Routes (`/api/food`)
 - `GET /list` - Get all food items
-- `POST /add` - Add new food (admin only)
-- `POST /remove` - Remove food (admin only)
+- `POST /add` - Add new food (restaurant only)
+- `POST /remove` - Remove food (restaurant only)
 
 ### Cart Routes (`/api/cart`)
-- `POST /add` - Add item to cart
-- `POST /remove` - Remove item from cart
-- `POST /get` - Get cart items (protected)
+- `POST /add` - Add item to cart (customer only)
+- `POST /remove` - Remove item from cart (customer only)
+- `POST /get` - Get cart items (customer only)
 
 ### Order Routes (`/api/order`)
 - `POST /place` - Place new order
-- `POST /verify` - Verify Stripe payment
+- `POST /verify` - Verify Stripe Checkout Session status (authenticated order owner; requires `orderId` and `sessionId`)
 - `GET /userorders` - Get user's orders (protected)
-- `GET /list` - Get all orders (admin only)
-- `POST /status` - Update order status (admin only)
+- `GET /list` - Get this restaurant's orders (restaurant only)
+- `POST /status` - Update an owned order's status (restaurant only)
+
+### Platform Admin Restaurant Review (`/api/admin`)
+These endpoints require an authenticated, provisioned Platform Admin:
+- `GET /restaurants?status=pending|approved|rejected` - List restaurants for review (defaults to pending)
+- `GET /restaurants/:restaurantId` - View restaurant details
+- `PATCH /restaurants/:restaurantId/approve` - Approve a restaurant
+- `PATCH /restaurants/:restaurantId/reject` - Reject a restaurant with `{ "reason": "..." }`
+
+### Platform Admin NGO Verification (`/api/admin`)
+These endpoints require an authenticated, provisioned Platform Admin:
+- `GET /ngos?status=pending|approved|rejected` - List NGO applications (defaults to pending)
+- `GET /ngos/:ngoId` - View an NGO application
+- `PATCH /ngos/:ngoId/approve` - Approve an NGO application
+- `PATCH /ngos/:ngoId/reject` - Reject an NGO application with `{ "reason": "..." }`
+
+NGO registration accepts the existing name, email, and password fields. Applications start
+as pending, and verification metadata is separate from restaurant approval metadata.
+
+### Donation APIs (`/api/donations`)
+Donation records are stored separately from food listings and orders. Creating a donation
+requires an active, approved restaurant. Browsing and claiming require an active NGO whose
+`ngoVerificationStatus` is `approved`.
+
+- `POST /` - Create an available donation; the authenticated restaurant ID is assigned by the backend
+- `GET /my` - List the authenticated restaurant's donations
+- `GET /available?page=1&limit=20&category=Meals` - Browse available, non-expired donations
+- `GET /:id` - View a donation subject to ownership and role-based address visibility
+- `POST /:id/claim` - Atomically reserve the entire donation for the authenticated NGO
+- `PATCH /:id/cancel` - Cancel an eligible donation owned by the restaurant
+- `PATCH /:id/handover` - Record handover by the owning restaurant
+- `PATCH /:id/received` - Confirm receipt by the claiming NGO
+
+Donation creation requires `foodName`, `quantity`, `unit`, `preparedAt`, `useBy`,
+`pickupStart`, `pickupEnd`, and `pickupAddress`. The pickup window must be valid and end no
+later than `useBy`. Full pickup addresses are not returned in browse results or to unrelated
+or unapproved NGOs. A successful claim returns the address to that approved NGO.
 
 ---
 
@@ -258,9 +323,12 @@ Use the Stripe test card `4242 4242 4242 4242` with any future expiry date and a
 Food images are stored in the `backend/uploads/` directory. When adding food items:
 
 1. Select an image file
-2. The backend processes it with Multer
+2. The backend accepts JPEG, PNG, or WebP images up to 5 MB through Multer
 3. Image is saved to `uploads/` folder
 4. Image path is stored in MongoDB
+
+Payment verification retrieves the mapped Stripe Checkout Session on the backend. The
+customer-facing success flag is not used as proof of payment.
 
 ---
 

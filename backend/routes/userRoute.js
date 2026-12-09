@@ -4,9 +4,16 @@ import multer from "multer";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
-import { loginUser, registerUser, registerAdmin, updateAdminProfileImage } from "../controllers/userController.js";
+import {
+    loginUser,
+    registerUser,
+    registerRestaurant,
+    registerNgo,
+    updateAdminProfileImage,
+} from "../controllers/userController.js";
+import { getNgoVerificationStatus } from "../controllers/ngoController.js";
 import authMiddleware from "../middleware/auth.js";
-import adminOnly from "../middleware/adminOnly.js";
+import { ngoOnly, restaurantOnly } from "../middleware/requireRole.js";
 
 const uploadsDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../uploads");
 mkdirSync(uploadsDirectory, { recursive: true });
@@ -47,12 +54,15 @@ const handleProfileImageUpload = (req, res, next) => {
 const userRouter = express.Router();
 
 userRouter.post("/register", registerUser);
-userRouter.post("/admin/register", registerAdmin);
+userRouter.post("/restaurant/register", registerRestaurant);
+userRouter.post("/admin/register", registerRestaurant);
+userRouter.post("/ngo/register", registerNgo);
 userRouter.post("/login", loginUser);
+userRouter.get("/ngo/status", authMiddleware, ngoOnly, getNgoVerificationStatus);
 userRouter.post(
     "/admin/profile-image",
     authMiddleware,
-    adminOnly,
+    restaurantOnly,
     handleProfileImageUpload,
     updateAdminProfileImage
 );

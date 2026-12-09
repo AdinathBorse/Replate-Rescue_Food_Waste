@@ -23,6 +23,14 @@ const Sidebar = () => {
                 <img src={assets.order_icon} alt="" />
                 <p>Report</p>
             </NavLink>
+            <NavLink to='/donations/create' className="option">
+               <img src={assets.add_icon} alt="" />
+               <p>Create Donation</p>
+            </NavLink>
+            <NavLink to='/donations' className="option">
+               <img src={assets.order_icon} alt="" />
+               <p>My Donations</p>
+            </NavLink>
         </div>
       
     </div>

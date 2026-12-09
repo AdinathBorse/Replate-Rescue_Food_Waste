@@ -11,6 +11,7 @@ const orderSchema = new mongoose.Schema({
     adminId: { type: String, default: "" },
     restaurantName: { type: String, default: "" },
     groupId: { type: String, default: "" },
+    stripeSessionId: { type: String, default: "" },
 })
 
 const orderModel = mongoose.models.order || mongoose.model('order', orderSchema);

@@ -65,3 +65,10 @@
     cursor: pointer;
     font-weight: 500;
 }
+.login-popup-error{
+    color: #b42318;
+    margin-top: -12px;
+}
+.ngo-register-link{
+    margin-top: -12px;
+}

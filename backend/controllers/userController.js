@@ -18,66 +18,91 @@ const loginUser = async (req, res) => {
     try {
         const user = await userModel.findOne({ email });
         if (!user) {
-            return res.json({ success: false, message: "User Doesn't exist" })
+            return res.status(401).json({ success: false, message: "Invalid Credentials" })
+        }
+        if (typeof password !== "string") {
+            return res.status(401).json({ success: false, message: "Invalid Credentials" });
         }
         const isMatch = await bcrypt.compare(password, user.password)
         if (!isMatch) {
-            return res.json({ success: false, message: "Invalid Credentials" })
+            return res.status(401).json({ success: false, message: "Invalid Credentials" })
         }
-        const token = createToken(user._id, user.role);
+        if ((user.accountStatus ?? "active") !== "active") {
+            return res.status(403).json({ success: false, message: "Account is blocked or suspended" });
+        }
+        const role = user.role ?? "user";
+        if (!["user", "restaurant", "ngo", "admin"].includes(role)) {
+            return res.status(403).json({ success: false, message: "Account role is not authorized" });
+        }
+        const token = createToken(user._id, role);
         res.json({
             success: true,
             message: "User login successfully",
             token,
-            role: user.role,
+            role,
             name: user.name,
             profileImage: user.profileImage,
         });
     } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: "Error in login user" });
+        console.error("Login failed:", error.name);
+        res.status(500).json({ success: false, message: "Could not log in" });
     }
 }
 
-//shared register logic for customers and admins
+// Registration callers provide a fixed role; request-body roles are ignored.
 const createAccount = async (req, res, role) => {
     const { name, password, email } = req.body;
     try {
+        if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
+            return res.status(400).json({ success: false, message: "Name, email, and password are required" });
+        }
         const exists = await userModel.findOne({ email });
         if (exists) {
-            return res.json({ success: false, message: "User already exists" });
+            return res.status(409).json({ success: false, message: "User already exists" });
         }
         if (!validator.isEmail(email)) {
-            return res.json({ success: false, message: "Invalid email" });
+            return res.status(400).json({ success: false, message: "Invalid email" });
         }
         if (password.length < 8) {
-            return res.json({ success: false, message: "Password must be at least 8 characters long" });
+            return res.status(400).json({ success: false, message: "Password must be at least 8 characters long" });
         }
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        const newUser = new userModel({ name, email, password: hashedPassword, role });
+        const newUser = new userModel({
+            name,
+            email,
+            password: hashedPassword,
+            role,
+            ...(role === "restaurant" ? { restaurantApprovalStatus: "pending" } : {}),
+            ...(role === "ngo" ? { ngoVerificationStatus: "pending" } : {}),
+        });
         const user = await newUser.save();
-        const token = createToken(user._id, user.role);
+        const accountRole = user.role ?? role;
+        const token = createToken(user._id, accountRole);
         res.json({
             success: true,
             message: "User registered successfully",
             token,
-            role: user.role,
+            role: accountRole,
             name: user.name,
             profileImage: user.profileImage,
+            ...(role === "ngo" ? { ngoVerificationStatus: user.ngoVerificationStatus } : {}),
         });
     } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: "Error in registering user" });
+        if (role === "ngo" && error.code === 11000) {
+            return res.status(409).json({ success: false, message: "User already exists" });
+        }
+        console.error("Registration failed:", error.name);
+        res.status(500).json({ success: false, message: "Could not register account" });
     }
 }
 
 const registerUser = (req, res) => createAccount(req, res, "user");
 
-const registerAdmin = (req, res) => {
-    return createAccount(req, res, "admin");
-}
+const registerRestaurant = (req, res) => createAccount(req, res, "restaurant");
+
+const registerNgo = (req, res) => createAccount(req, res, "ngo");
 
 const updateAdminProfileImage = async (req, res) => {
     if (!req.file) {
@@ -85,22 +110,22 @@ const updateAdminProfileImage = async (req, res) => {
     }
 
     try {
-        const admin = await userModel.findOneAndUpdate(
-            { _id: req.user.userId, role: "admin" },
+        const restaurant = await userModel.findOneAndUpdate(
+            { _id: req.user.userId, role: "restaurant" },
             { profileImage: req.file.filename },
             { new: true }
         );
 
-        if (!admin) {
+        if (!restaurant) {
             await fs.unlink(req.file.path);
-            return res.status(404).json({ success: false, message: "Admin account not found." });
+            return res.status(404).json({ success: false, message: "Restaurant account not found." });
         }
 
         if (
-            admin.profileImage?.startsWith("admin-profile-")
-            && admin.profileImage !== req.file.filename
+            restaurant.profileImage?.startsWith("admin-profile-")
+            && restaurant.profileImage !== req.file.filename
         ) {
-            const previousImagePath = path.join(uploadsDirectory, path.basename(admin.profileImage));
+            const previousImagePath = path.join(uploadsDirectory, path.basename(restaurant.profileImage));
             await fs.unlink(previousImagePath).catch((error) => {
                 if (error.code !== "ENOENT") {
                     console.error("Could not remove previous admin profile image:", error);
@@ -111,7 +136,7 @@ const updateAdminProfileImage = async (req, res) => {
         return res.json({
             success: true,
             message: "Profile image updated.",
-            profileImage: admin.profileImage,
+            profileImage: restaurant.profileImage,
         });
     } catch (error) {
         await fs.unlink(req.file.path).catch((cleanupError) => {
@@ -124,4 +149,4 @@ const updateAdminProfileImage = async (req, res) => {
     }
 }
 
-export { loginUser, registerUser, registerAdmin, updateAdminProfileImage };
+export { loginUser, registerUser, registerRestaurant, registerNgo, updateAdminProfileImage };

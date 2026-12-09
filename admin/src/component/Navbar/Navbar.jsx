@@ -43,7 +43,7 @@ const Navbar = ({ setToken, url, token }) => {
   return (
     <div className="navbar">
         <img className="logo" src={replateLogo} alt="Replate" />
-        <h3>Admin Panel</h3>
+        <h3>Restaurant Panel</h3>
         <div style={{display:'flex', alignItems:'center', gap:'12px'}}>
           <span>{localStorage.getItem('adminName')}</span>
           <button className="logout-button" onClick={logout}>Logout</button>

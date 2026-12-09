@@ -21,6 +21,11 @@
     display: flex;
     gap: 40px;
 }
+.ngo-nav-link{
+    color: #267316;
+    font-weight: 600;
+    white-space: nowrap;
+}
 .navbar button{
     background :transparent;
     font-size: 16px;

@@ -1,0 +1,462 @@
+.ngo-dashboard-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 30px;
+    min-height: 65vh;
+    padding: 28px 0 56px;
+}
+
+.ngo-dashboard-sidebar {
+    align-self: start;
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 18px;
+    background: #f5f8f2;
+    border: 1px solid #e4ecdf;
+    border-radius: 16px;
+}
+
+.ngo-dashboard-brand,
+.ngo-dashboard-eyebrow,
+.ngo-card-eyebrow {
+    margin: 0;
+    color: #267316;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.ngo-dashboard-brand {
+    font-size: 15px;
+}
+
+.ngo-dashboard-sidebar nav {
+    display: grid;
+    gap: 8px;
+}
+
+.ngo-dashboard-sidebar nav a,
+.ngo-logout-button {
+    padding: 11px 12px;
+    color: #40503d;
+    text-decoration: none;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.ngo-dashboard-sidebar nav a:hover,
+.ngo-dashboard-sidebar nav a:focus-visible {
+    background: #e8f1e4;
+    color: #1d6815;
+}
+
+.ngo-logout-button {
+    margin-top: auto;
+    border: 1px solid #d5e0d1;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ngo-logout-button:hover {
+    border-color: #267316;
+}
+
+.ngo-dashboard-main {
+    min-width: 0;
+}
+
+.ngo-dashboard-content {
+    min-width: 0;
+}
+
+.ngo-page-heading {
+    margin-bottom: 26px;
+}
+
+.ngo-page-heading h1,
+.ngo-verification-panel h1 {
+    margin: 8px 0;
+    color: #263b24;
+    font-size: clamp(26px, 3vw, 36px);
+}
+
+.ngo-page-heading > p:last-child,
+.ngo-verification-panel > p:not(.ngo-dashboard-eyebrow) {
+    margin: 0;
+    color: #596456;
+    line-height: 1.6;
+}
+
+.ngo-page-heading-actions,
+.ngo-detail-heading,
+.ngo-donation-card-heading,
+.ngo-claim-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.ngo-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 28px 0;
+}
+
+.ngo-summary-card,
+.ngo-donation-card,
+.ngo-claim-card,
+.ngo-detail-card,
+.ngo-empty-panel,
+.ngo-error-panel,
+.ngo-verification-panel {
+    background: #fff;
+    border: 1px solid #e4ecdf;
+    border-radius: 15px;
+    box-shadow: 0 10px 28px #263b240c;
+}
+
+.ngo-summary-card {
+    display: grid;
+    gap: 10px;
+    padding: 22px;
+    color: #40503d;
+    text-decoration: none;
+}
+
+.ngo-summary-card strong {
+    color: #267316;
+    font-size: 34px;
+}
+
+.ngo-summary-card:hover {
+    border-color: #9cbe91;
+}
+
+.ngo-donation-grid,
+.ngo-claims-list {
+    display: grid;
+    gap: 18px;
+}
+
+.ngo-donation-card {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+    overflow: hidden;
+}
+
+.ngo-donation-image {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    object-fit: cover;
+    background: #f5f8f2;
+}
+
+.ngo-donation-card-content,
+.ngo-claim-card {
+    padding: 22px;
+}
+
+.ngo-donation-card-heading h2,
+.ngo-claim-heading h2 {
+    margin: 6px 0;
+    color: #263b24;
+    font-size: 21px;
+}
+
+.ngo-donation-description,
+.ngo-claim-heading > div > p:last-child {
+    color: #596456;
+    line-height: 1.55;
+}
+
+.ngo-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+    margin: 18px 0;
+}
+
+.ngo-facts-grid div,
+.ngo-detail-facts div {
+    min-width: 0;
+}
+
+.ngo-facts-grid dt,
+.ngo-detail-facts dt {
+    margin-bottom: 4px;
+    color: #697467;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ngo-facts-grid dd,
+.ngo-detail-facts dd {
+    margin: 0;
+    color: #2e392c;
+    overflow-wrap: anywhere;
+}
+
+.ngo-card-note {
+    color: #697467;
+    font-size: 13px;
+}
+
+.ngo-status-badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 6px 10px;
+    color: #40503d;
+    background: #f0f4ed;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ngo-status-badge-available,
+.ngo-status-badge-approved {
+    color: #17662d;
+    background: #e5f5e9;
+}
+
+.ngo-status-badge-reserved,
+.ngo-status-badge-pending {
+    color: #815d0b;
+    background: #fff5d8;
+}
+
+.ngo-status-badge-expired,
+.ngo-status-badge-cancelled,
+.ngo-status-badge-rejected {
+    color: #a52e27;
+    background: #fce9e7;
+}
+
+.ngo-status-badge-handed_over,
+.ngo-status-badge-completed {
+    color: #315a82;
+    background: #e8f1fb;
+}
+
+.ngo-primary-link,
+.ngo-primary-button,
+.ngo-secondary-button,
+.ngo-secondary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 10px 16px;
+    color: #fff;
+    background: #267316;
+    border: 1px solid #267316;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ngo-primary-link:hover,
+.ngo-primary-button:hover:not(:disabled) {
+    background: #1e5d12;
+}
+
+.ngo-secondary-button,
+.ngo-secondary-link {
+    color: #267316;
+    background: #fff;
+}
+
+.ngo-secondary-button:hover:not(:disabled),
+.ngo-secondary-link:hover {
+    background: #f0f6ef;
+}
+
+.ngo-primary-button:disabled,
+.ngo-secondary-button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.ngo-state-message,
+.ngo-success-message,
+.ngo-inline-error {
+    padding: 13px 16px;
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+.ngo-state-message {
+    color: #596456;
+    background: #f5f8f2;
+}
+
+.ngo-success-message {
+    color: #17662d;
+    background: #e5f5e9;
+}
+
+.ngo-inline-error,
+.ngo-error-panel {
+    color: #a52e27;
+    background: #fdf2f0;
+}
+
+.ngo-error-panel,
+.ngo-empty-panel,
+.ngo-verification-panel {
+    padding: 24px;
+}
+
+.ngo-error-panel p,
+.ngo-empty-panel p {
+    line-height: 1.55;
+}
+
+.ngo-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ngo-detail-card {
+    padding: 22px;
+}
+
+.ngo-detail-card h2 {
+    margin: 0 0 18px;
+    color: #263b24;
+    font-size: 20px;
+}
+
+.ngo-detail-image {
+    display: block;
+    width: 100%;
+    max-height: 300px;
+    margin: 0 0 18px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.ngo-detail-facts {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+}
+
+.ngo-detail-facts > div {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf1ea;
+}
+
+.ngo-detail-actions,
+.ngo-claim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ngo-back-link {
+    margin-bottom: 18px;
+}
+
+.ngo-verification-page {
+    display: grid;
+    min-height: 55vh;
+    place-items: center;
+    padding: 40px 0;
+}
+
+.ngo-verification-panel {
+    width: min(100%, 620px);
+    padding: 34px;
+}
+
+.ngo-verification-panel a {
+    display: inline-block;
+    margin-top: 18px;
+    color: #267316;
+    font-weight: 600;
+}
+
+.ngo-verification-pending {
+    border-left: 5px solid #d7a327;
+}
+
+.ngo-verification-rejected {
+    border-left: 5px solid #c43b32;
+}
+
+@media (max-width: 850px) {
+    .ngo-dashboard-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .ngo-dashboard-sidebar {
+        position: static;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .ngo-dashboard-sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .ngo-logout-button {
+        margin-top: 0;
+        width: fit-content;
+    }
+}
+
+@media (max-width: 600px) {
+    .ngo-dashboard-layout {
+        padding-top: 16px;
+    }
+
+    .ngo-summary-grid,
+    .ngo-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ngo-donation-card {
+        grid-template-columns: 1fr;
+    }
+
+    .ngo-donation-image {
+        height: 190px;
+        min-height: 0;
+    }
+
+    .ngo-page-heading-actions,
+    .ngo-detail-heading,
+    .ngo-donation-card-heading,
+    .ngo-claim-heading {
+        align-items: flex-start;
+    }
+
+    .ngo-page-heading-actions {
+        flex-direction: column;
+    }
+
+    .ngo-donation-card-content,
+    .ngo-claim-card,
+    .ngo-detail-card,
+    .ngo-verification-panel {
+        padding: 19px;
+    }
+}

@@ -1,0 +1,97 @@
+.ngo-auth-page{
+    min-height: 65vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 16px;
+}
+.ngo-auth-card{
+    width: min(100%, 480px);
+    padding: 36px;
+    background: #fff;
+    border: 1px solid #e6eee5;
+    border-radius: 16px;
+    box-shadow: 0 12px 36px #263b2412;
+}
+.ngo-auth-eyebrow{
+    color: #267316;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 12px;
+}
+.ngo-auth-card h1{
+    color: #263b24;
+    margin-top: 8px;
+    font-size: 30px;
+}
+.ngo-auth-intro{
+    color: #667064;
+    margin: 10px 0 24px;
+    line-height: 1.5;
+}
+.ngo-auth-form{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.ngo-auth-form label{
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #354332;
+    font-size: 14px;
+    font-weight: 500;
+}
+.ngo-auth-form input{
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #ccd7c9;
+    border-radius: 7px;
+    outline-color: #26813b;
+    font-size: 15px;
+}
+.ngo-auth-form button{
+    margin-top: 4px;
+    padding: 12px;
+    border: 0;
+    border-radius: 7px;
+    background: #0a8d33;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+.ngo-auth-form button:disabled{
+    opacity: .7;
+    cursor: wait;
+}
+.ngo-auth-error{
+    color: #b42318;
+    font-size: 14px;
+}
+.ngo-auth-login{
+    margin-top: 20px;
+    color: #596456;
+    text-align: center;
+    font-size: 14px;
+}
+.ngo-auth-login button{
+    padding: 0;
+    border: 0;
+    color: #267316;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ngo-auth-back{
+    display: block;
+    margin-top: 18px;
+    color: #596456;
+    text-align: center;
+    font-size: 14px;
+}
+@media (max-width: 480px){
+    .ngo-auth-card{
+        padding: 26px 20px;
+    }
+}

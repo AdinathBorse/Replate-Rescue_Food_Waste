@@ -1,0 +1,77 @@
+.ngo-status-page{
+    min-height: 65vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 16px;
+}
+.ngo-status-card{
+    width: min(100%, 600px);
+    padding: 40px;
+    background: #fff;
+    border: 1px solid #e6eee5;
+    border-left: 5px solid #b5c3af;
+    border-radius: 16px;
+    box-shadow: 0 12px 36px #263b2412;
+}
+.ngo-status-card.ngo-status-pending{
+    border-left-color: #d7a327;
+}
+.ngo-status-card.ngo-status-approved{
+    border-left-color: #0a8d33;
+}
+.ngo-status-card.ngo-status-rejected{
+    border-left-color: #c43b32;
+}
+.ngo-status-eyebrow{
+    margin-bottom: 12px;
+    color: #267316;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.ngo-status-card h1{
+    margin: 14px 0 10px;
+    color: #263b24;
+    font-size: 28px;
+}
+.ngo-status-message,
+.ngo-status-next-step{
+    color: #596456;
+    line-height: 1.6;
+}
+.ngo-status-next-step{
+    margin-top: 14px;
+}
+.ngo-status-badge{
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #f0f4ed;
+    color: #40503d;
+    font-size: 13px;
+    font-weight: 600;
+}
+.ngo-status-pending .ngo-status-badge{
+    background: #fff5d8;
+    color: #815d0b;
+}
+.ngo-status-approved .ngo-status-badge{
+    background: #e5f5e9;
+    color: #17662d;
+}
+.ngo-status-rejected .ngo-status-badge{
+    background: #fce9e7;
+    color: #a52e27;
+}
+.ngo-status-home{
+    display: inline-block;
+    margin-top: 24px;
+    color: #267316;
+    font-weight: 600;
+}
+@media (max-width: 480px){
+    .ngo-status-card{
+        padding: 28px 22px;
+    }
+}

@@ -28,8 +28,8 @@ if (!email) {
         if (!account) {
             console.error(`No account found for ${email}. Register an admin account first.`);
             process.exitCode = 1;
-        } else if (account.role !== "admin") {
-            console.error(`${email} is registered as a regular user, not an admin.`);
+        } else if (account.role !== "restaurant") {
+            console.error(`${email} is not registered as a Restaurant Owner.`);
             process.exitCode = 1;
         } else {
             const result = await foodModel.updateMany(

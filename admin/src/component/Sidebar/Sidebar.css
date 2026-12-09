@@ -27,6 +27,10 @@
     background-color: #edfdea;
     border-color: #267316;
 }
+.option:focus-visible{
+    outline: 2px solid #267316;
+    outline-offset: 2px;
+}
 @media (max-width:900px) {
     .option p{
         display: none;

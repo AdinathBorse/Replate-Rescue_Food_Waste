@@ -5,15 +5,37 @@ import { useState } from "react";
 
 export const StoreContext = createContext(null)
 
+const getRoleFromToken = (token) => {
+    try {
+        const encodedPayload = token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+        const paddedPayload = encodedPayload.padEnd(
+            encodedPayload.length + ((4 - (encodedPayload.length % 4)) % 4),
+            "="
+        );
+        return JSON.parse(atob(paddedPayload)).role || "";
+    } catch {
+        return "";
+    }
+};
+
 const StoreContextProvider = (props) => {
 
     const [cartItem, setCartItem] = useState({});
 
     const url = "http://localhost:4000"
-    const [token,setToken] = useState("")
+    const [token,setToken] = useState(() => localStorage.getItem("token") || "")
+    const [userRole,setUserRole] = useState(() => {
+        const storedRole = localStorage.getItem("userRole");
+        return storedRole || getRoleFromToken(localStorage.getItem("token") || "");
+    })
     const [food_list,setFoodList] = useState([])
 
     const addToCart = async (itemId) => {
+        if (token && userRole !== "user") {
+            return;
+        }
         if (!cartItem[itemId]) {
             setCartItem((prev) => ({ ...prev, [itemId]: 1 }))
         }
@@ -25,6 +47,9 @@ const StoreContextProvider = (props) => {
         }
     }
     const removeFromCart = async (itemId) => {
+        if (token && userRole !== "user") {
+            return;
+        }
         setCartItem((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }))
         if (token) {
             await axios.post(url+"/api/cart/remove",{itemId},{headers:{token}})
@@ -52,17 +77,15 @@ const StoreContextProvider = (props) => {
         setCartItem(response.data.cartData);
     }
 
-    useEffect(()=>{
-        
-        async function loadData() {
-            await fetchFoodList();
-            if (localStorage.getItem("token")) {
-                setToken(localStorage.getItem("token"))
-                await loadCartData(localStorage.getItem("token"))
+    useEffect(() => {
+        fetchFoodList();
+    }, []);
+
+    useEffect(() => {
+        if (token && userRole === "user") {
+            loadCartData(token);
         }
-        }
-        loadData();
-    },[])
+    }, [token, userRole]);
 
     const contextValue = {
         food_list,
@@ -73,7 +96,9 @@ const StoreContextProvider = (props) => {
         getCartTotal,
         url,
         token,
-        setToken
+        setToken,
+        userRole,
+        setUserRole
     }
     return (
         <StoreContext.Provider value={contextValue}>

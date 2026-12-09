@@ -79,7 +79,7 @@ const Add = ({url, token}) => {
           <label htmlFor="image">
             <img src={Image ? URL.createObjectURL(Image) : assets.upload_area} alt="upload preview" />
           </label>
-          <input onChange={(e) => setImage(e.target.files[0])} accept="image/*" type="file" id="image" hidden required />
+          <input onChange={(e) => setImage(e.target.files[0])} accept="image/jpeg,image/png,image/webp" type="file" id="image" hidden required />
         </div>
 
         {/* Mystery Bag Toggle Checkbox */}

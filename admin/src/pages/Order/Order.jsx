@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import './Order.css'
 import { toast } from 'react-toastify';
 import { useEffect } from 'react';
@@ -9,17 +9,18 @@ const Order = ({ url, token }) => {
 
   const [orders, setOrders] = useState([]);
 
-  const fetchAllOrders = async () => {
-    const response = await axios.get(url + "/api/order/list", { headers: { token } })
-    if (response.data.success) {
-      setOrders(response.data.data);
-      console.log(response.data.data);
-
+  const fetchAllOrders = useCallback(async () => {
+    try {
+      const response = await axios.get(url + "/api/order/list", { headers: { token } })
+      if (response.data.success) {
+        setOrders(response.data.data);
+      } else {
+        toast.error(response.data.message || "Could not load orders");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not load orders");
     }
-    else {
-      toast.error("Error")
-    }
-  }
+  }, [token, url]);
 
   const statusHandler = async (event,orderId) => {
     const response = await axios.post(url + "/api/order/status", { orderId, status: event.target.value }, { headers: { token } })
@@ -31,7 +32,9 @@ const Order = ({ url, token }) => {
 
   useEffect(() => {
     fetchAllOrders();
-  },[])
+    window.addEventListener("focus", fetchAllOrders);
+    return () => window.removeEventListener("focus", fetchAllOrders);
+  }, [fetchAllOrders])
   return (
     <div className='order add'>
       <h3>Order Page</h3>
